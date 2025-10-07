@@ -1,0 +1,50 @@
+.navbar {
+  background-color: transparent;
+  backdrop-filter: blur(8px);
+}
+
+.navbar-main {
+  background-color: transparent;
+  width: 100%;
+ 
+  
+  
+}
+
+.navbar-container {
+  background-color: transparent;
+  display: flex;
+  justify-content: space-around;
+ 
+}
+
+.navbar-rightside {
+  gap: 15rem;
+}
+
+.navbar-leftside {
+  gap: 15rem;
+}
+.navbar-rightside .navbar-link  {
+  gap: 15rem;
+  text-decoration: none;
+  color: white;
+  font-size: 1.2rem;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  &:hover {
+    color: #000000;
+  }
+}
+
+.navbar-leftside .navbar-link {
+  gap: 15rem;
+  text-decoration: none;
+  color: white;
+  font-size: 1.2rem;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  &:hover {
+    color: #000000;
+  }
+}

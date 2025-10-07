@@ -1,3 +1,4 @@
+
 // src/components/Hero/HeroWithVideo.jsx
 import React, { useRef, useEffect } from "react";
 import gsap from "gsap";
@@ -30,7 +31,7 @@ const HeroWithVideo = () => {
         onUpdate: (self) => {
           // ✅ easing: بطيء في البداية
           let progress = self.progress;
-          if (progress < 0.33) {
+          if (progress < 0.2) {
             // أول 20% من السكروول: بطيء جدًا
             progress = progress * progress * 6; // quadratic ease-in
           }
@@ -77,13 +78,8 @@ const HeroWithVideo = () => {
         preload="auto"
         className="fixed top-1/2 left-1/2 min-w-full min-h-full w-auto h-auto object-cover transform -translate-x-1/2 -translate-y-1/2 z-0"
       />
-      <div ref={containerRef} className="h-[1000vh] relative z-10">
-        <div className="sticky top-0 h-screen flex items-center justify-center pointer-events-none">
-          <div className="text-center text-white bg-black bg-opacity-60 p-8 rounded-lg backdrop-blur-sm">
-            <h1 className="text-4xl font-bold mb-4">مرحبًا بك</h1>
-            <p className="text-lg">اسكرول لأسفل لرؤية التأثير</p>
-          </div>
-        </div>
+      <div ref={containerRef} className="h-[900vh] relative z-10">
+       
       </div>
     </div>
   );
