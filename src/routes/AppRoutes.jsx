@@ -27,10 +27,11 @@ import About from '../pages/About/About';
 import Projects from '../pages/Projects/Projects';
 import Contact from '../pages/Contact/Contact';
 import Navbar from '../components/Ui/Navbar/Navbar';
-
+import AnimationCanva from '../components/AnimationCanvas'
 const AppRoutes = () => {
   return (
     <>
+      <AnimationCanva />
       <Navbar />
       <Routes>
         <Route path="/" element={<Home />} />

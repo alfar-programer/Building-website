@@ -1,9 +1,18 @@
 import React, { useEffect, useMemo, useState } from "react";
 
-// Renders a list of text cues that appear only within their scroll Y ranges
-// props.cues: Array of { id, text, startY, endY, className }
+// Renders a list of cues that appear only within their scroll Y ranges
+// props.cues: Array of {
+//   id,
+//   startY,
+//   endY,
+//   title?,
+//   text?,
+//   className?,       // wrapper classes
+//   titleClassName?,  // classes for title
+//   textClassName?,   // classes for text
+// }
 // Optional props: offsetY (number) to shift all ranges globally
-const ScrollTextCues = ({ cues = [], offsetY = 0, containerHeight = 0 }) => {
+const ScrollTextCues = ({ cues = [], offsetY = 0 }) => {
   const [scrollY, setScrollY] = useState(0);
 
   useEffect(() => {
@@ -24,18 +33,30 @@ const ScrollTextCues = ({ cues = [], offsetY = 0, containerHeight = 0 }) => {
 
   return (
     <div className="pointer-events-none select-none">
-      {visibleCues.map((c) => (
-        <div
-          key={c.id}
-          className={
-            c.className ||
-            "fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-white text-4xl font-bold drop-shadow-lg z-20 text-center px-6"
-          }
-          aria-live="polite"
-        >
-          {c.text}
-        </div>
-      ))}
+      {visibleCues.map((c) => {
+        const wrapperClass =
+          c.className ||
+          "fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-20 text-center px-6";
+        const hasStructured = typeof c.title !== "undefined" || typeof c.text !== "undefined";
+
+        return (
+          <div key={c.id} className={wrapperClass} aria-live="polite">
+            {hasStructured ? (
+              <>
+                {typeof c.title !== "undefined" && (
+                  <div className={c.titleClassName || "text-white text-5xl font-extrabold drop-shadow-lg mb-3"}>{c.title}</div>
+                )}
+                {typeof c.text !== "undefined" && (
+                  <div className={c.textClassName || "text-white/95 text-2xl font-semibold drop-shadow"}>{c.text}</div>
+                )}
+              </>
+            ) : (
+              // Backward compatibility: if cues previously only had "text"
+              <div className={c.textClassName || "text-white text-4xl font-bold drop-shadow-lg"}>{c.text}</div>
+            )}
+          </div>
+        );
+      })}
     </div>
   );
 };
