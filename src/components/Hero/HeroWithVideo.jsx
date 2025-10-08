@@ -3,6 +3,8 @@
 import React, { useRef, useEffect } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import ScrollTextCues from "../ScrollTextCues";
+import { SCROLL_TEXT_CUES } from "../../constants/data";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -12,6 +14,9 @@ const HeroWithVideo = () => {
   const rafId = useRef(null);
   const targetTimeRef = useRef(0);
   const currentTimeRef = useRef(0);
+  const isLoopRunningRef = useRef(false);
+  const lastTickMsRef = useRef(0);
+  const settleFramesRef = useRef(0);
 
   useEffect(() => {
     const video = videoRef.current;
@@ -23,11 +28,11 @@ const HeroWithVideo = () => {
     const init = () => {
       if (!isReady || !video.duration) return;
 
-      ScrollTrigger.create({
+      const st = ScrollTrigger.create({
         trigger: container,
         start: "top top",
         end: "bottom bottom",
-        scrub: 2,
+        scrub: 1.2,
         onUpdate: (self) => {
           // ✅ easing: بطيء في البداية
           let progress = self.progress;
@@ -36,22 +41,87 @@ const HeroWithVideo = () => {
             progress = progress * progress * 6; // quadratic ease-in
           }
           targetTimeRef.current = Math.min(progress, 1) * video.duration;
+          // ensure loop is running when target changes
+          if (!isLoopRunningRef.current) {
+            isLoopRunningRef.current = true;
+            settleFramesRef.current = 0;
+            lastTickMsRef.current = 0;
+            rafId.current = requestAnimationFrame(update);
+          }
         },
       });
 
-      const update = () => {
-        const diff = targetTimeRef.current - currentTimeRef.current;
-        if (Math.abs(diff) > 0.001) {
-          currentTimeRef.current += diff * 0.7;
+      // Set initial target based on current scroll (so it works without first scroll)
+      const containerTop = container.getBoundingClientRect().top + window.scrollY;
+      const scrollTop = window.scrollY || window.pageYOffset || 0;
+      const maxScroll = Math.max(1, container.offsetHeight - window.innerHeight);
+      const rel = Math.min(Math.max((scrollTop - containerTop) / maxScroll, 0), 1);
+      targetTimeRef.current = rel * video.duration;
+      try {
+        video.currentTime = targetTimeRef.current;
+      } catch (e) {
+        console.debug("Initial seek skipped:", e?.message || e);
+      }
+
+      // Kick the loop once on ready
+      if (!isLoopRunningRef.current) {
+        isLoopRunningRef.current = true;
+        settleFramesRef.current = 0;
+        lastTickMsRef.current = 0;
+        rafId.current = requestAnimationFrame(update);
+      }
+
+      // Ensure ScrollTrigger positions are up-to-date
+      st.refresh && st.refresh();
+
+      const update = (/* now from RAF */) => {
+        const now = performance.now();
+        // throttle to ~30fps
+        if (lastTickMsRef.current && now - lastTickMsRef.current < 33) {
+          rafId.current = requestAnimationFrame(update);
+          return;
+        }
+        lastTickMsRef.current = now;
+
+        const target = targetTimeRef.current;
+        const diff = target - currentTimeRef.current;
+        const absDiff = Math.abs(diff);
+
+        if (absDiff > 0.005) {
+          // smooth follow; lower factor to reduce CPU
+          currentTimeRef.current += diff * 0.5;
+          // only seek if change is meaningful to avoid spamming decoder
           try {
-            video.currentTime = currentTimeRef.current;
+            const shouldSeek = Math.abs(video.currentTime - currentTimeRef.current) > 0.01;
+            if (shouldSeek) {
+              video.currentTime = currentTimeRef.current;
+            }
           } catch (e) {
-            console.warn("Seek error:", e.message);
+            console.warn("Seek error:", e?.message || e);
+          }
+          settleFramesRef.current = 0;
+        } else {
+          // close enough to target; count settle frames then stop
+          settleFramesRef.current += 1;
+          if (settleFramesRef.current >= 6) {
+            isLoopRunningRef.current = false;
+            return; // stop without scheduling next frame
           }
         }
-        rafId.current = requestAnimationFrame(update);
+
+        // schedule next frame aligned with video paint when possible
+        if (typeof video.requestVideoFrameCallback === "function") {
+          video.requestVideoFrameCallback(() => {
+            if (isLoopRunningRef.current) {
+              rafId.current = requestAnimationFrame(update);
+            }
+          });
+        } else if (isLoopRunningRef.current) {
+          rafId.current = requestAnimationFrame(update);
+        }
       };
-      rafId.current = requestAnimationFrame(update);
+
+      // kick off only when ready and target changes via onUpdate
     };
 
     const onReady = () => {
@@ -72,14 +142,14 @@ const HeroWithVideo = () => {
     <div>
       <video
         ref={videoRef}
-        src="/Videos/Untitled video - Made with Clipchamp.mp4"
+        src="/Videos/hero-video.mp4"
         muted
         playsInline
         preload="auto"
         className="fixed top-1/2 left-1/2 min-w-full min-h-full w-auto h-auto object-cover transform -translate-x-1/2 -translate-y-1/2 z-0"
       />
       <div ref={containerRef} className="h-[900vh] relative z-10">
-       
+        <ScrollTextCues cues={SCROLL_TEXT_CUES} />
       </div>
     </div>
   );
