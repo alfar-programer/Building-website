@@ -10,6 +10,8 @@ import React, { useEffect, useMemo, useState } from "react";
 //   className?,       // wrapper classes
 //   titleClassName?,  // classes for title
 //   textClassName?,   // classes for text
+//   images?: Array<{ id?: string|number, src: string, alt?: string, className?: string }>,
+//   imagesWrapperClassName?: string
 // }
 // Optional props: offsetY (number) to shift all ranges globally
 const ScrollTextCues = ({ cues = [], offsetY = 0 }) => {
@@ -22,25 +24,30 @@ const ScrollTextCues = ({ cues = [], offsetY = 0 }) => {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const visibleCues = useMemo(() => {
+  const withActivity = useMemo(() => {
     const y = scrollY;
-    return cues.filter((c) => {
+    return cues.map((c) => {
       const start = (c.startY || 0) + offsetY;
       const end = (c.endY ?? c.startY) + offsetY;
-      return y >= start && y < end;
+      const active = y >= start && y < end;
+      return { ...c, __active: active };
     });
   }, [cues, offsetY, scrollY]);
 
   return (
     <div className="pointer-events-none select-none">
-      {visibleCues.map((c) => {
+      {withActivity.map((c) => {
         const wrapperClass =
           c.className ||
-          "fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-20 text-center px-6";
+          "fixed w-full h-[50vh] left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-20 text-center px-6";
         const hasStructured = typeof c.title !== "undefined" || typeof c.text !== "undefined";
 
         return (
-          <div key={c.id} className={wrapperClass} aria-live="polite">
+          <div
+            key={c.id}
+            className={`${wrapperClass} anim-cue ${c.__active ? "anim-cue-active" : "anim-cue-inactive"}`}
+            aria-live="polite"
+          >
             {hasStructured ? (
               <>
                 {typeof c.title !== "undefined" && (
@@ -48,6 +55,19 @@ const ScrollTextCues = ({ cues = [], offsetY = 0 }) => {
                 )}
                 {typeof c.text !== "undefined" && (
                   <div className={c.textClassName || "text-white/95 text-2xl font-semibold drop-shadow"}>{c.text}</div>
+                )}
+                {Array.isArray(c.images) && c.images.length > 0 && (
+                  <div className={c.imagesWrapperClassName || "mt-4 flex items-center justify-center gap-4 flex-wrap"}>
+                    {c.images.map((img, idx) => (
+                      <img
+                        key={img.id ?? `${c.id}-img-${idx}`}
+                        src={img.src}
+                        alt={img.alt || ""}
+                        className={img.className || "w-28 h-28 object-contain rounded-md bg-white/5 p-2"}
+                        draggable={false}
+                      />
+                    ))}
+                  </div>
                 )}
               </>
             ) : (
