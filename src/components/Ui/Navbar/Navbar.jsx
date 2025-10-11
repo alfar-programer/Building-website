@@ -10,7 +10,7 @@ const Navbar = () => {
         <div className="navbar-container mx-auto px-4 py-3 grid grid-cols-3 items-center">
           <div className="navbar-rightside flex items-center gap-6 text-sm">
             <Link to="/" className="navbar-link hover:text-blue-400 transition">من نحن</Link>
-            <Link to="/about" className="navbar-link hover:text-blue-400 transition">تواصل معنا </Link>
+            <Link to="/Contact" className="navbar-link hover:text-blue-400 transition">تواصل معنا </Link>
             
           </div>
           
@@ -25,7 +25,7 @@ const Navbar = () => {
 
           <div className="navbar-leftside flex items-center justify-end">
              <Link to="/projects" className="navbar-link hover:text-blue-400 transition">مشاريعنا</Link>
-             <Link to="/contact" className="navbar-link hover:text-blue-400 transition">الصفحه الرئيسيه</Link>
+             <Link to="/src/components/Hero/HeroWithVideo.jsx" className="navbar-link hover:text-blue-400 transition">الصفحه الرئيسيه</Link>
           </div>
 
         </div>

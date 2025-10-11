@@ -142,7 +142,7 @@ const HeroWithVideo = () => {
     <div>
       <video
         ref={videoRef}
-        src="/Videos/hero-video.mp4"
+        src="/public/Videos/hero-video (1).mp4"
         muted
         playsInline
         preload="auto"

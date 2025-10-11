@@ -1,0 +1,14 @@
+.Contact-main{
+    background-color: black !important;
+    min-height: 100vh;
+}
+
+/* Ensure no white backgrounds from parent elements */
+body, html {
+    background-color: black;
+}
+
+/* Override any default Parallax backgrounds */
+.Contact-main .parallax-container {
+    background-color: black;
+}

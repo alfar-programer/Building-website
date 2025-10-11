@@ -36,7 +36,7 @@ export const SCROLL_TEXT_CUES = [
     id: "cue-2500",
     title: "بناء المستقبل", 
     text: "من المشاريع السكنية و التجارية الي الهياكل الصناعية نضع خبرتنا في كل تفاصيل البناء لتحقيق اعلي معايير اليجودة", 
-    startY: 1815, 
+    startY: 1860, 
     endY: 2650,
     titleClassName: "scroll-cue-title-construction",
     textClassName: "scroll-cue-text-construction"

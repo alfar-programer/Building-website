@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
+import TextTrail from "./TextTrail";
 
 // Renders a list of cues that appear only within their scroll Y ranges
 // props.cues: Array of {
@@ -51,8 +52,24 @@ const ScrollTextCues = ({ cues = [], offsetY = 0 }) => {
             {hasStructured ? (
               <>
                 {typeof c.title !== "undefined" && (
-                  <div className={c.titleClassName || "text-white text-5xl font-extrabold drop-shadow-lg mb-3"}>{c.title}</div>
+                  <div text={c.title} className={c.titleClassName || "text-white text-5xl font-extrabold drop-shadow-lg mb-3"}>{c.title}</div>
+                
                 )}
+                  {/* <TextTrail 
+                    text="React Bits"
+                    fontFamily="Figtree"
+                    fontWeight="900"
+                    noiseFactor={1.2}
+                    noiseScale={0.001}
+                    rgbPersistFactor={0.95}
+                    alphaPersistFactor={0.92}
+                    animateColor={true}
+                    startColor="#ff6b6b"
+                    textColor="#00000"
+                    backgroundColor="#ffff"
+                    colorCycleInterval={2000}
+                    supersample={2}
+                  /> */}
                 {typeof c.text !== "undefined" && (
                   <div className={c.textClassName || "text-white/95 text-2xl font-semibold drop-shadow"}>{c.text}</div>
                 )}
